@@ -28,20 +28,31 @@ Maintain an up-to-date database of local events and nightlife, with as detailed 
 
 ### High level overview
 
-#### Cold info
+First step is cold information (rarely changing)
 
-Two layers here:
+1. Discover venues. (Start with manual curation, automate later)
+2. Find website and basic info -> Maps API, web search agent
+3. Initial crawl -> Firecrawl whole site, map it: classification/tagging of relevant pages
 
-1. Discovering/finding venues
-	* Seed this with a manually curated list of venues
-		* Rockhouse, Soda, Citybeats, Halfmoon, Bricks, Shamrock, Omalley
-	* automate venue discovery later
-2. Collecting their basic data
-	* Using some Maps API is probably enough to find hours, address, contact etc.
+This gives us a 'sitemap' for each venue (basically answering: what information does the website contain and on which pages?)
 
-#### Hot info
+With this, we can extract further cold info (write a description, the menu, ...) and retrieve hot info in a focused way:
 
-Use multiple sources.
+1. Periodically fetch only the program subpages
+2. Use LLM to extract info in machine-readable JSON
+
+### Implementation
+
+LLMs are used in two places: mapping the initial crawl, and extracting events.
+
+* Version control prompts. 
+* Write an eval suite (e.g. testing whether the LLM correctly tags known examples of drinks menus, parses program pages correctly, etc)
+
+### Beyond crawling
+
+Crawling shouldn't be the only way to get events. Websites aren't always maintained. 
+
+-> Use multiple sources.
 
 * Integrate any existing APIs or databases for local events
 * Allow venue owners to directly update events.
@@ -56,6 +67,9 @@ Use multiple sources.
 * Which existing event APIs/DBs/even apps are out there?
 	* possibly https://mindtrip.ai/chat/5218587?ref=at-VF5p2qg6
 * Is it realistic to have venue owners push updates to us? What's a good mechanism? Whatsapp chatbot?
+* Websites are often very outdated or change randomly 
+	* Omalleys has stuff from like 2019
+	* sodaclub.cc suddenly login walled
 * How to do scraping?
 	* Firecrawl seems a very strong option. Can start with local deployment and use managed subscription to scale, 15-300eur per month to crawl 3k-500k pages. It spits out Markdown directly.
 	* Scrapy also works well, but is more manual and harder to scale because we would need to handle hosting. It might be cheaper

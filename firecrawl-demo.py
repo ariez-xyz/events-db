@@ -32,7 +32,7 @@ for idx, doc in enumerate(docs.data):
         query += f"Page Title: {doc.metadata.title}\n"
         query += f"Page URL: {doc.metadata.url}\n"
         query += f"===================\n\n"
-        #query += doc.markdown
+        query += doc.markdown
         query += "\n"
 
 print(query)
